@@ -6,8 +6,6 @@ import datetime
 import json
 import os
 import traceback
-from flask import Flask
-from threading import Thread
 
 # --- הגדרות ---
 TMDB_API_KEY = '09c1c31542eb40c127e4fa2a7fff2fc5'
@@ -22,25 +20,6 @@ ROLE_MEMBER = 1473821627581202495
 # קבצי נתונים
 USAGE_FILE = "usage.json"
 WATCHLIST_FILE = "watchlist.json"
-
-# ==========================================
-# מערכת אתר מזויף כדי ש-Render לא יקרוס
-# ==========================================
-app = Flask(__name__)
-
-@app.route('/')
-def home():
-    return "הבוט באוויר ועובד מעולה! 🚀"
-
-def run():
-    # Render נותן פורט אקראי, אנחנו חייבים להשתמש בו
-    port = int(os.environ.get("PORT", 8080))
-    app.run(host='0.0.0.0', port=port)
-
-def keep_alive():
-    t = Thread(target=run)
-    t.start()
-# ==========================================
 
 def load_data(file):
     if os.path.exists(file):
@@ -64,7 +43,7 @@ class MovieBot(commands.Bot):
 
     async def setup_hook(self):
         await self.tree.sync()
-        print(f"🚀 הבוט {self.user} מחובר! מערכת החייאה הופעלה בהצלחה.")
+        print(f"🚀 הבוט {self.user} מחובר ומוכן לעבודה!")
 
 bot = MovieBot()
 
@@ -230,6 +209,4 @@ async def clear_list(interaction: discord.Interaction):
     save_data(WATCHLIST_FILE, watchlists)
     await interaction.response.send_message("🧹 הרשימה נוקתה.", ephemeral=True)
 
-# הפעלת האתר המזויף והבוט יחד!
-keep_alive()
 bot.run(DISCORD_TOKEN)
