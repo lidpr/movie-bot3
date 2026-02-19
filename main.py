@@ -6,6 +6,8 @@ import datetime
 import json
 import os
 import traceback
+from flask import Flask
+from threading import Thread
 
 # --- הגדרות ---
 TMDB_API_KEY = '09c1c31542eb40c127e4fa2a7fff2fc5'
@@ -20,6 +22,25 @@ ROLE_MEMBER = 1473821627581202495
 # קבצי נתונים
 USAGE_FILE = "usage.json"
 WATCHLIST_FILE = "watchlist.json"
+
+# ==========================================
+# מערכת אתר מזויף כדי ש-Render לא יקרוס
+# ==========================================
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "הבוט באוויר ועובד מעולה! 🚀"
+
+def run():
+    # Render נותן פורט אקראי, אנחנו חייבים להשתמש בו
+    port = int(os.environ.get("PORT", 8080))
+    app.run(host='0.0.0.0', port=port)
+
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
+# ==========================================
 
 def load_data(file):
     if os.path.exists(file):
@@ -43,7 +64,7 @@ class MovieBot(commands.Bot):
 
     async def setup_hook(self):
         await self.tree.sync()
-        print(f"🚀 הבוט {self.user} מחובר! חזרנו לשרתים הקלאסיים והנקיים.")
+        print(f"🚀 הבוט {self.user} מחובר! מערכת החייאה הופעלה בהצלחה.")
 
 bot = MovieBot()
 
@@ -116,7 +137,6 @@ async def movie(interaction: discord.Interaction, name: str):
         if poster: embed.set_image(url=poster)
         
         view = discord.ui.View()
-        # חזרנו לשרתים הקודמים
         view.add_item(discord.ui.Button(label="שרת 1 🍿", url=f"https://vidsrc.xyz/embed/movie/{item['id']}", style=discord.ButtonStyle.blurple))
         view.add_item(discord.ui.Button(label="שרת 2 📺", url=f"https://vidsrc.net/embed/movie/{item['id']}", style=discord.ButtonStyle.green))
         view.add_item(discord.ui.Button(label="שרת 3 💿", url=f"https://www.2embed.cc/embed/movie/{item['id']}", style=discord.ButtonStyle.gray))
@@ -154,7 +174,6 @@ async def tv(interaction: discord.Interaction, name: str, season: int, episode: 
         if poster: embed.set_thumbnail(url=poster)
         
         view = discord.ui.View()
-        # חזרנו לשרתים הקודמים
         view.add_item(discord.ui.Button(label="שרת 1 ▶️", url=f"https://vidsrc.xyz/embed/tv/{item['id']}/{season}/{episode}", style=discord.ButtonStyle.blurple))
         view.add_item(discord.ui.Button(label="שרת 2 📺", url=f"https://vidsrc.net/embed/tv/{item['id']}/{season}/{episode}", style=discord.ButtonStyle.green))
         view.add_item(discord.ui.Button(label="שרת 3 💿", url=f"https://www.2embed.cc/embed/tv/{item['id']}&s={season}&e={episode}", style=discord.ButtonStyle.gray))
@@ -211,4 +230,6 @@ async def clear_list(interaction: discord.Interaction):
     save_data(WATCHLIST_FILE, watchlists)
     await interaction.response.send_message("🧹 הרשימה נוקתה.", ephemeral=True)
 
+# הפעלת האתר המזויף והבוט יחד!
+keep_alive()
 bot.run(DISCORD_TOKEN)
