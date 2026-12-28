@@ -8,9 +8,9 @@ import os
 import traceback
 
 # --- הגדרות ---
-TMDB_API_KEY = '09c1c31542eb40c127e4fa2a7fff2fc5'
+TMDB_API_KEY = 'token'
 # 👇👇👇 שים לב! תדביק פה את הטוקן שלך! 👇👇👇
-DISCORD_TOKEN = 'MTQ3MzY4NDE0NDgyMjE1NzM0NA.Gq_F4C.TtMe4oRqENC1783QpYpLjI4Y96OQPnFhfFwIsg' 
+DISCORD_TOKEN = 'token' 
 
 # רולים והגבלות
 ROLE_UNLIMITED = 1473698798386806825 
@@ -169,7 +169,7 @@ async def tv(interaction: discord.Interaction, name: str, season: int, episode: 
 async def recommend(interaction: discord.Interaction):
     try:
         await interaction.response.defer()
-        url = f"https://api.themoviedb.org/3/trending/movie/day?api_key={TMDB_API_KEY}&language=he-IL"
+        url = f"somthing"
         data = requests.get(url).json()
         results = data.get('results', [])[:5]
         
